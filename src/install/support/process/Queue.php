@@ -49,7 +49,9 @@ class Queue implements ProcessInterface
      */
     public static function getProcessConfig(): array
     {
-        return Config::instance()->get('queue.app.process', []);
+        $config = Config::instance()->get('queue.app.process', []);
+        $config['count'] = $config['count'] == 0 ? \gaia\App::cpuCount() : $config['count'];
+        return $config;
     }
 
     /**

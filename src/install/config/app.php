@@ -24,8 +24,8 @@ return [
         'listen'        => 'text://127.0.0.1:' . env('QUEUE_SERVER_PORT', 7123),
         // 额外参数
         'context'       => [],
-        // 进程数
-        'count'         => env('QUEUE_SERVER_COUNT', \gaia\App::cpuCount()),
+        // 进程数，0则默认cpu数量
+        'count'         => env('QUEUE_SERVER_COUNT', 0),
         // 通信协议，一般不需要修改
         'transport'     => 'tcp',
         // 进程用户
