@@ -61,13 +61,14 @@ class EmailQueue implements ConsumerInterface
      */
     public function consume($data)
     {
+        $data = is_array($data) ? $data : [];
         // 邮件内容
         $content = $data['content'] ?? '';
-        if (!$content && $data['tmp']) {
+        if (!$content && !empty($data['tmp'])) {
             try {
                 $view = new View();
                 $view->setPath(__DIR__ . '/email/');
-                $view->assign($data['data']);
+                $view->assign($data['data'] ?? []);
                 $content = $view->fetch($data['tmp']);
             } catch (Throwable $e) {
                 // 获取模板内容异常，不发送邮件，记录错误信息
@@ -76,7 +77,7 @@ class EmailQueue implements ConsumerInterface
         }
 
         // 发送邮件
-        $send = MailerService::instance()->send($data['title'], $content, $data['to'], $data['cc'], $data['bcc'], $data['attachment']);
+        $send = MailerService::instance()->send($data['title'] ?? '', $content, $data['to'] ?? [], $data['cc'] ?? [], $data['bcc'] ?? [], $data['attachment'] ?? []);
         if (!$send) {
             // 发送失败，抛出异常重试
             throw new Exception(MailerService::instance()->getError());

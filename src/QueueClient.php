@@ -19,6 +19,11 @@ use Workerman\RedisQueue\UnretryableException;
 class QueueClient extends Client
 {
     /**
+     * 队列消费统计
+     */
+    const QUEUE_STATS = '{redis-queue}-stats';
+
+    /**
      * 消费成功回调
      *
      * @var callable
@@ -34,6 +39,41 @@ class QueueClient extends Client
     public function onConsumeSuccess(callable $callback)
     {
         $this->_consumeSuccess = $callback;
+    }
+
+    /**
+     * 累加队列消费统计
+     *
+     * @param string $field    统计字段，如 `{connection}_{queue}:success`
+     * @param integer $by      累加值
+     * @return void
+     */
+    public function statsIncr(string $field, int $by = 1)
+    {
+        $this->_redisSend->hIncrBy($this->_options['prefix'] . static::QUEUE_STATS, $field, $by);
+    }
+
+    /**
+     * 写入队列消费统计信息
+     *
+     * @param string $field    统计字段
+     * @param mixed $value     统计值
+     * @return void
+     */
+    public function statsSet(string $field, $value)
+    {
+        $this->_redisSend->hSet($this->_options['prefix'] . static::QUEUE_STATS, $field, (string)$value);
+    }
+
+    /**
+     * 获取队列消费统计信息
+     *
+     * @param callable $cb  回调方法，接收 array|false
+     * @return void
+     */
+    public function statsGet($cb = null)
+    {
+        $this->_redisSend->hGetAll($this->_options['prefix'] . static::QUEUE_STATS, $cb);
     }
 
     /**
@@ -72,26 +112,15 @@ class QueueClient extends Client
                             $this->log((string)$e, 'error');
                             $package['max_attempts'] = $this->_options['max_attempts'];
                             $package['error'] = $e->getMessage();
+                            // 不可重试异常同样需要触发失败回调，记录失败统计与日志
+                            $package = $this->invokeFailureCallback($e, $package);
                             $this->fail($package);
                         } catch (Throwable $e) {
                             $isSuccess = false;
                             $this->log((string)$e, 'error');
                             $package['max_attempts'] = $this->_options['max_attempts'];
                             $package['error'] = $e->getMessage();
-                            $package_modified = null;
-                            if ($this->_consumeFailure) {
-                                try {
-                                    $package_modified = \call_user_func($this->_consumeFailure, $e, $package);
-                                } catch (Throwable $ta) {
-                                    $this->log((string)$ta, 'error');
-                                }
-                            }
-                            if (is_array($package_modified)) {
-                                $package['data'] = $package_modified['data'] ?? $package['data'];
-                                $package['attempts'] = $package_modified['attempts'] ?? $package['attempts'];
-                                $package['max_attempts'] = $package_modified['max_attempts'] ?? $package['max_attempts'];
-                                $package['error'] = $package_modified['error'] ?? $package['error'];
-                            }
+                            $package = $this->invokeFailureCallback($e, $package);
                             if (++$package['attempts'] > $package['max_attempts']) {
                                 $this->fail($package);
                             } else {
@@ -131,6 +160,11 @@ class QueueClient extends Client
     public function send($queue, $data, $delay = 0, $connect = '', $cb = null)
     {
         static $_id = 0;
+        // 需在构建消息包前处理延迟参数为回调方法的场景，避免json_encode失败
+        if (\is_callable($delay)) {
+            $cb = $delay;
+            $delay = 0;
+        }
         $id = \microtime(true) . '.' . (++$_id);
         $now = time();
         $package_str = \json_encode([
@@ -142,10 +176,6 @@ class QueueClient extends Client
             'queue'     => $queue,
             'data'      => $data
         ], JSON_UNESCAPED_UNICODE);
-        if (\is_callable($delay)) {
-            $cb = $delay;
-            $delay = 0;
-        }
         if ($cb) {
             $cb = function ($ret) use ($cb) {
                 $cb((bool)$ret);
@@ -162,6 +192,33 @@ class QueueClient extends Client
         } else {
             $this->_redisSend->zAdd($this->_options['prefix'] . static::QUEUE_DELAYED, $now + $delay, $package_str);
         }
+    }
+
+    /**
+     * 触发消费失败回调，支持回调修改消息包内容
+     *
+     * @param Throwable $e       异常实例
+     * @param array $package     消息包
+     * @return array
+     */
+    protected function invokeFailureCallback(Throwable $e, array $package): array
+    {
+        if (!$this->_consumeFailure) {
+            return $package;
+        }
+        try {
+            $package_modified = \call_user_func($this->_consumeFailure, $e, $package);
+        } catch (Throwable $ta) {
+            $this->log((string)$ta, 'error');
+            return $package;
+        }
+        if (is_array($package_modified)) {
+            $package['data'] = $package_modified['data'] ?? $package['data'];
+            $package['attempts'] = $package_modified['attempts'] ?? $package['attempts'];
+            $package['max_attempts'] = $package_modified['max_attempts'] ?? $package['max_attempts'];
+            $package['error'] = $package_modified['error'] ?? $package['error'];
+        }
+        return $package;
     }
 
     /**

@@ -46,11 +46,11 @@
         },
         {
             "name": "mongdch/mon-log",
-            "version": "1.0.6",
+            "version": "1.0.7",
             "dist": {
                 "type": "zip",
-                "url": "https://mirrors.tencent.com/repository/composer/mongdch/mon-log/1.0.6/mongdch-mon-log-1.0.6.zip",
-                "reference": "8188d3cb8b41730e5510c26b7507bf4666e80930",
+                "url": "https://mirrors.tencent.com/repository/composer/mongdch/mon-log/1.0.7/mongdch-mon-log-1.0.7.zip",
+                "reference": "396b7538d119b5de57756381b4fa2c3abd766bd5",
                 "shasum": ""
             },
             "require": {
@@ -83,21 +83,21 @@
             ],
             "support": {
                 "issues": "https://github.com/MonGDCH/mon-log/issues",
-                "source": "https://github.com/MonGDCH/mon-log/tree/1.0.6"
+                "source": "https://github.com/MonGDCH/mon-log/tree/1.0.7"
             },
-            "time": "2025-06-14T09:39:31+00:00"
+            "time": "2026-08-31T00:42:38+00:00"
         },
         {
             "name": "mongdch/mon-util",
-            "version": "1.6.5",
+            "version": "1.6.11",
             "dist": {
                 "type": "zip",
-                "url": "https://mirrors.tencent.com/repository/composer/mongdch/mon-util/1.6.5/mongdch-mon-util-1.6.5.zip",
-                "reference": "397aa96c06bf1c9ff4092855d8dedfcd89e99837",
+                "url": "https://mirrors.tencent.com/repository/composer/mongdch/mon-util/1.6.11/mongdch-mon-util-1.6.11.zip",
+                "reference": "6e3551625e78d409c6ffc3a4e929b42eefae156a",
                 "shasum": ""
             },
             "require": {
-                "php": ">=7.2.0",
+                "php": ">=8.0",
                 "psr/container": "^2.0.0"
             },
             "type": "library",
@@ -129,9 +129,9 @@
             ],
             "support": {
                 "issues": "https://github.com/MonGDCH/mon-util/issues",
-                "source": "https://github.com/MonGDCH/mon-util/tree/1.6.5"
+                "source": "https://github.com/MonGDCH/mon-util/tree/1.6.11"
             },
-            "time": "2025-12-09T08:41:32+00:00"
+            "time": "2026-10-14T08:19:18+00:00"
         },
         {
             "name": "psr/container",
@@ -226,15 +226,16 @@
         },
         {
             "name": "workerman/coroutine",
-            "version": "v1.1.4",
+            "version": "v1.1.7",
             "dist": {
                 "type": "zip",
-                "url": "https://mirrors.tencent.com/repository/composer/workerman/coroutine/v1.1.4/workerman-coroutine-v1.1.4.zip",
-                "reference": "b0bebfa9d41b992ad0a835ddf2ee8fa5d58eca44",
+                "url": "https://mirrors.tencent.com/repository/composer/workerman/coroutine/v1.1.7/workerman-coroutine-v1.1.7.zip",
+                "reference": "68a905d50f7ec1efcedc1ec317a75dcc3dea3f0f",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.1"
+                "php": ">=8.1",
+                "workerman/workerman": "^5.1"
             },
             "require-dev": {
                 "phpunit/phpunit": "^11.0",
@@ -253,22 +254,30 @@
             "description": "Workerman coroutine",
             "support": {
                 "issues": "https://github.com/workerman-php/coroutine/issues",
-                "source": "https://github.com/workerman-php/coroutine/tree/v1.1.4"
+                "source": "https://github.com/workerman-php/coroutine/tree/v1.1.7"
             },
-            "time": "2025-10-11T15:09:08+00:00"
+            "time": "2026-10-24T05:06:43+00:00"
         },
         {
             "name": "workerman/redis",
-            "version": "v2.0.5",
+            "version": "v2.1.0",
             "dist": {
                 "type": "zip",
-                "url": "https://mirrors.tencent.com/repository/composer/workerman/redis/v2.0.5/workerman-redis-v2.0.5.zip",
-                "reference": "49627c1809eff1ef7175eb8ee7549234a1d67ec5",
+                "url": "https://mirrors.tencent.com/repository/composer/workerman/redis/v2.1.0/workerman-redis-v2.1.0.zip",
+                "reference": "36b16ab963b820aec94b819a1fdf84a04e005d11",
                 "shasum": ""
             },
             "require": {
-                "php": ">=7",
+                "php": ">=7.2",
                 "workerman/workerman": "^4.1.0||^5.0.0"
+            },
+            "require-dev": {
+                "phpstan/phpstan": ">=2.2.1",
+                "phpunit/phpunit": "^8.5 || ^9.6 || ^10.5 || ^11.5 || ^12.0",
+                "revolt/event-loop": "^1.0"
+            },
+            "suggest": {
+                "revolt/event-loop": "Enables coroutine-style synchronous return values when no callback is provided (requires PHP >=8.1)."
             },
             "type": "library",
             "autoload": {
@@ -279,20 +288,37 @@
             "license": [
                 "MIT"
             ],
+            "authors": [
+                {
+                    "name": "walkor",
+                    "email": "walkor@workerman.net",
+                    "homepage": "https://www.workerman.net",
+                    "role": "Developer"
+                }
+            ],
+            "description": "Asynchronous redis client for Workerman. Supports callback and Revolt-coroutine modes.",
             "homepage": "http://www.workerman.net",
+            "keywords": [
+                "DragonFly",
+                "async",
+                "coroutine",
+                "non-blocking",
+                "redis",
+                "workerman"
+            ],
             "support": {
-                "issues": "https://github.com/walkor/redis/issues",
-                "source": "https://github.com/walkor/redis/tree/v2.0.5"
+                "issues": "https://github.com/workerman-php/redis/issues",
+                "source": "https://github.com/workerman-php/redis/tree/v2.1.0"
             },
-            "time": "2025-04-07T01:58:58+00:00"
+            "time": "2026-10-28T03:42:00+00:00"
         },
         {
             "name": "workerman/redis-queue",
-            "version": "v1.2.1",
+            "version": "v1.2.2",
             "dist": {
                 "type": "zip",
-                "url": "https://mirrors.tencent.com/repository/composer/workerman/redis-queue/v1.2.1/workerman-redis-queue-v1.2.1.zip",
-                "reference": "75dbf7ed2ea228c45dc0df82c0fea35879b715d0",
+                "url": "https://mirrors.tencent.com/repository/composer/workerman/redis-queue/v1.2.2/workerman-redis-queue-v1.2.2.zip",
+                "reference": "f0ba4ea9143ae02f39b998ed908d107354cb43c0",
                 "shasum": ""
             },
             "require": {
@@ -313,17 +339,17 @@
             "homepage": "http://www.workerman.net",
             "support": {
                 "issues": "https://github.com/walkor/redis-queue/issues",
-                "source": "https://github.com/walkor/redis-queue/tree/v1.2.1"
+                "source": "https://github.com/walkor/redis-queue/tree/v1.2.2"
             },
-            "time": "2025-01-02T09:21:45+00:00"
+            "time": "2026-01-20T14:57:09+00:00"
         },
         {
             "name": "workerman/workerman",
-            "version": "v5.1.6",
+            "version": "v5.2.3",
             "dist": {
                 "type": "zip",
-                "url": "https://mirrors.tencent.com/repository/composer/workerman/workerman/v5.1.6/workerman-workerman-v5.1.6.zip",
-                "reference": "9b83bdf9fd0eaff9419a240b47da870447583112",
+                "url": "https://mirrors.tencent.com/repository/composer/workerman/workerman/v5.2.3/workerman-workerman-v5.2.3.zip",
+                "reference": "8fd5c148ff7dcd7bbc88621e1712eeb1f66b7f56",
                 "shasum": ""
             },
             "require": {
@@ -335,10 +361,10 @@
                 "ext-swow": "<v1.0.0"
             },
             "require-dev": {
-                "guzzlehttp/guzzle": "^7.0",
-                "mockery/mockery": "2.0.x-dev",
-                "pestphp/pest": "2.x-dev",
-                "phpstan/phpstan": "2.1.x-dev"
+                "guzzlehttp/guzzle": "^7.10",
+                "mockery/mockery": "^1.6.12",
+                "pestphp/pest": "^2.36 || ^3 || ^4",
+                "phpstan/phpstan": "^2.1"
             },
             "suggest": {
                 "ext-event": "For better performance. "
@@ -375,7 +401,7 @@
                 "source": "https://github.com/walkor/workerman",
                 "wiki": "https://www.workerman.net/doc/workerman/"
             },
-            "time": "2025-11-12T01:36:20+00:00"
+            "time": "2026-10-09T01:12:31+00:00"
         }
     ],
     "packages-dev": [],

@@ -62,14 +62,14 @@ class QueueService
     /**
      * 与消息队列进程通信
      *
-     * @param string $messgae   通信信息
+     * @param string $message   通信信息
      * @return string
      */
-    public static function communication(string $messgae = 'ping'): string
+    public static function communication(string $message = 'ping'): string
     {
         $host = Queue::getListenHost();
         $port = Queue::getListenPort();
-        $result = Network::sendTCP($host, $port, $messgae . "\n", false);
+        $result = Network::sendTCP($host, $port, $message . "\n", false);
         return trim((string)$result);
     }
 
@@ -150,11 +150,11 @@ class QueueService
      */
     public static function getPool(): array
     {
-        $cammad = json_encode(['fn' => 'getPool', 'data' => []], JSON_UNESCAPED_UNICODE);
-        $ret = static::communication($cammad);
+        $command = json_encode(['fn' => 'getPool', 'data' => []], JSON_UNESCAPED_UNICODE);
+        $ret = static::communication($command);
         $data = json_decode($ret, true);
-        if (!$data || $data['code'] != '1') {
-            throw new RuntimeException('获取运行中的任务失败：' . $data['msg']);
+        if (!$data || ($data['code'] ?? '') != 1) {
+            throw new RuntimeException('获取运行中的任务失败：' . ($data['msg'] ?? $ret));
         }
 
         return $data['data'];

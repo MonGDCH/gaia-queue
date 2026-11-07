@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace support\queue\process;
 
-use Exception;
+use Throwable;
 use mon\env\Config;
 use mon\log\Logger;
 use mon\thinkORM\ORM;
@@ -102,13 +102,18 @@ class Queue implements ProcessInterface
 
             // 创建队列客户端
             $queueClient = QueueService::connection($queue['connection']);
+            // 注册统计客户端
+            $this->pool[$key]['client'] = $queueClient;
             // 消费失败时回调
-            $queueClient->onConsumeFailure(function (Exception $exeption, array $package) use ($handlerDriver) {
+            $queueClient->onConsumeFailure(function (Throwable $exeption, array $package) use ($handlerDriver, $queueClient) {
                 // 任务表示
                 $key = $this->getKey($package['connect'], $package['queue']);
                 // 记录执行信息
                 $this->pool[$key]['failure']++;
                 $this->pool[$key]['last_running_time'] = $package['consume_time'] ?? date('Y-m-d H:i:s', time());
+                // 写入Redis统计，多进程聚合
+                $queueClient->statsIncr($key . ':failure');
+                $queueClient->statsSet($key . ':last_running_time', $this->pool[$key]['last_running_time']);
 
                 // 执行回调，记录日志
                 if ($handlerDriver && is_subclass_of($handlerDriver, DriverInterface::class)) {
@@ -123,13 +128,16 @@ class Queue implements ProcessInterface
                 }
             });
             // 消费成功回调
-            $queueClient->onConsumeSuccess(function ($result, array $package) use ($handlerDriver) {
+            $queueClient->onConsumeSuccess(function ($result, array $package) use ($handlerDriver, $queueClient) {
                 // 任务表示
                 $key = $this->getKey($package['connect'], $package['queue']);
 
                 // 记录执行信息
                 $this->pool[$key]['success']++;
                 $this->pool[$key]['last_running_time'] = $package['consume_time'] ?? date('Y-m-d H:i:s', time());
+                // 写入Redis统计，多进程聚合
+                $queueClient->statsIncr($key . ':success');
+                $queueClient->statsSet($key . ':last_running_time', $this->pool[$key]['last_running_time']);
 
                 // 执行回调，记录日志
                 if ($handlerDriver && is_subclass_of($handlerDriver, DriverInterface::class)) {
@@ -167,6 +175,11 @@ class Queue implements ProcessInterface
 
         $data = json_decode($data, true);
         if ($data && isset($data['fn']) && in_array($data['fn'], $this->allow_fn)) {
+            // getPool需异步聚合Redis统计，单独处理
+            if ($data['fn'] === 'getPool') {
+                $this->sendPool($connection);
+                return;
+            }
             $params = $data['data'] ?? [];
             $connection->send(call_user_func([$this, $data['fn']], $params));
             return;
@@ -176,22 +189,56 @@ class Queue implements ProcessInterface
     }
 
     /**
-     * 获取任务池数据
+     * 聚合Redis统计并返回任务池数据
      *
+     * @param TcpConnection $connection
+     * @return void
+     */
+    protected function sendPool(TcpConnection $connection)
+    {
+        // 按connection分组获取统计客户端
+        $clients = [];
+        foreach ($this->pool as $item) {
+            $clients[$item['connection']] = $item['client'];
+        }
+        if (empty($clients)) {
+            $connection->send($this->buildPoolData([]));
+            return;
+        }
+
+        // 查询各redis连接的统计信息，聚合后响应
+        $statsMap = [];
+        $pending = count($clients);
+        foreach ($clients as $name => $client) {
+            $client->statsGet(function ($stats) use (&$pending, &$statsMap, $connection, $name) {
+                $statsMap[$name] = is_array($stats) ? $stats : [];
+                $pending--;
+                if ($pending === 0) {
+                    $connection->send($this->buildPoolData($statsMap));
+                }
+            });
+        }
+    }
+
+    /**
+     * 构建任务池数据，Redis统计优先，本地统计兜底
+     *
+     * @param array $statsMap   各connection的Redis统计数据
      * @return string
      */
-    protected function getPool(): string
+    protected function buildPoolData(array $statsMap): string
     {
         $data = [];
         foreach ($this->pool as $key => $item) {
+            $stats = $statsMap[$item['connection']] ?? [];
             $data[] = [
                 'id'                => $key,
                 'connection'        => $item['connection'],
                 'queue'             => $item['queue'],
                 'describe'          => $item['describe'],
-                'success'           => $item['success'],
-                'failure'           => $item['failure'],
-                'last_running_time' => $item['last_running_time'],
+                'success'           => intval($stats[$key . ':success'] ?? $item['success']),
+                'failure'           => intval($stats[$key . ':failure'] ?? $item['failure']),
+                'last_running_time' => $stats[$key . ':last_running_time'] ?? $item['last_running_time'],
                 'create_time'       => $item['create_time'],
             ];
         }

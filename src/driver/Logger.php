@@ -20,10 +20,10 @@ class Logger implements DriverInterface
      *
      * @param array $package        消费数据包
      * @param boolean $status       消费状态，true成功，false失败
-     * @param string $result        消费结果
+     * @param mixed $result         消费结果
      * @return void
      */
-    public function handeler(array $package, bool $status, string $result = '')
+    public function handeler(array $package, bool $status, $result = '')
     {
         // 运行时间
         $nowMsec = microtime(true);
@@ -32,8 +32,8 @@ class Logger implements DriverInterface
             $running_time = round($nowMsec - $package['consume_msec'], 6);
         }
         $run_time = $package['consume_time'] ?? date('Y-m-d H:i:s', time());
-        // 消费结果
-        $status = $status ? 'Success' : 'Fail';
+        // 消费状态标识
+        $statusLabel = $status ? 'Success' : 'Fail';
         // 投递时间
         $send_time = date('Y-m-d H:i:s', $package['time']);
         // 投递数据
@@ -41,7 +41,7 @@ class Logger implements DriverInterface
         // 获取结果
         $result = $this->getResult($result);
         // 记录日志
-        $log = "[{$package['connect']}] [{$package['queue']}] [{$send_time}] {$send_data} [{$run_time}] {$result} [runing_time: {$running_time}]";
+        $log = "[{$package['connect']}] [{$package['queue']}] [{$send_time}] {$send_data} [{$run_time}] [{$statusLabel}] {$result} [running_time: {$running_time}]";
         if ($status) {
             LogLogger::instance()->channel()->info($log);
         } else {

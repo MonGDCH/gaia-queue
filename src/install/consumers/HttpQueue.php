@@ -9,16 +9,24 @@ use mon\util\Network;
 use mon\util\Instance;
 use support\queue\QueueService;
 use gaia\queue\ConsumerInterface;
+use Workerman\RedisQueue\UnretryableException;
 
 /**
  * 发送HTTP请求消息队列消费者服务
- * 
+ *
  * @author Mon <985558837@qq.com>
  * @version 1.0.0
  */
 class HttpQueue implements ConsumerInterface
 {
     use Instance;
+
+    /**
+     * 请求失败时是否抛出异常触发队列重试机制
+     *
+     * @var boolean
+     */
+    protected $retryOnFailure = true;
 
     /**
      * 链接的队列配置名，空则使用默认队列配置
@@ -59,7 +67,8 @@ class HttpQueue implements ConsumerInterface
     public function consume($data)
     {
         if (!is_array($data)) {
-            return '未发起请求：队列调用传参格式错误';
+            // 传参格式错误属于不可重试错误，直接进入失败队列
+            throw new UnretryableException('未发起请求：队列调用传参格式错误');
         }
         $queryConfig = array_merge([
             // 请求的URl
@@ -76,7 +85,8 @@ class HttpQueue implements ConsumerInterface
             'timeout'   => 10,
         ], $data);
         if (empty($queryConfig['url'])) {
-            return '未发起请求：请求地址URL不能为空';
+            // 请求地址缺失属于不可重试错误，直接进入失败队列
+            throw new UnretryableException('未发起请求：请求地址URL不能为空');
         }
 
         try {
@@ -86,9 +96,11 @@ class HttpQueue implements ConsumerInterface
             }
             return '请求成功';
         } catch (Throwable $e) {
+            if ($this->retryOnFailure) {
+                // 抛出异常，触发重试机制
+                throw $e;
+            }
             return '请求失败：' . $e->getMessage();
-            // // 抛出异常，触发重试机制
-            // throw $e;
         }
     }
 
