@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace app\queue;
 
-use Throwable;
+use mon\log\Logger;
 use mon\util\Network;
 use mon\util\Instance;
 use support\queue\QueueService;
@@ -20,13 +20,6 @@ use Workerman\RedisQueue\UnretryableException;
 class HttpQueue implements ConsumerInterface
 {
     use Instance;
-
-    /**
-     * 请求失败时是否抛出异常触发队列重试机制
-     *
-     * @var boolean
-     */
-    protected $retryOnFailure = true;
 
     /**
      * 链接的队列配置名，空则使用默认队列配置
@@ -67,7 +60,8 @@ class HttpQueue implements ConsumerInterface
     public function consume($data)
     {
         if (!is_array($data)) {
-            // 传参格式错误属于不可重试错误，直接进入失败队列
+            // 传参格式错误属于永久失败：先记日志再抛不可重试异常（该异常不触发 onConsumeFailure）
+            Logger::instance()->channel()->error('发送HTTP队列消息体非法：' . json_encode($data));
             throw new UnretryableException('未发起请求：队列调用传参格式错误');
         }
         $queryConfig = array_merge([
@@ -85,23 +79,17 @@ class HttpQueue implements ConsumerInterface
             'timeout'   => 10,
         ], $data);
         if (empty($queryConfig['url'])) {
-            // 请求地址缺失属于不可重试错误，直接进入失败队列
+            // 请求地址缺失属于永久失败：先记日志再抛不可重试异常（该异常不触发 onConsumeFailure）
+            Logger::instance()->channel()->error('发送HTTP队列请求地址缺失：' . json_encode($data));
             throw new UnretryableException('未发起请求：请求地址URL不能为空');
         }
 
-        try {
-            $ret = Network::sendHTTP($queryConfig['url'], $queryConfig['data'],  $queryConfig['method'], $queryConfig['header'], false, $queryConfig['timeout'], $queryConfig['agent']);
-            if (isset($data['saveRet']) && $data['saveRet'] == 1) {
-                return $ret;
-            }
-            return '请求成功';
-        } catch (Throwable $e) {
-            if ($this->retryOnFailure) {
-                // 抛出异常，触发重试机制
-                throw $e;
-            }
-            return '请求失败：' . $e->getMessage();
+        // 临时失败（超时、连接拒绝等）直接抛出，由队列按 max_attempts 重试，禁止 try-catch 吞成成功
+        $ret = Network::sendHTTP($queryConfig['url'], $queryConfig['data'],  $queryConfig['method'], $queryConfig['header'], false, $queryConfig['timeout'], $queryConfig['agent']);
+        if (isset($data['saveRet']) && $data['saveRet'] == 1) {
+            return $ret;
         }
+        return '请求成功';
     }
 
     /**

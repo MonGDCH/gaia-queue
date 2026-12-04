@@ -46,16 +46,16 @@
         },
         {
             "name": "mongdch/mon-log",
-            "version": "1.0.7",
+            "version": "1.1.2",
             "dist": {
                 "type": "zip",
-                "url": "https://mirrors.tencent.com/repository/composer/mongdch/mon-log/1.0.7/mongdch-mon-log-1.0.7.zip",
-                "reference": "396b7538d119b5de57756381b4fa2c3abd766bd5",
+                "url": "https://mirrors.tencent.com/repository/composer/mongdch/mon-log/1.1.2/mongdch-mon-log-1.1.2.zip",
+                "reference": "ccb3812a1e12d207320c93b57da3a953cca8b8ea",
                 "shasum": ""
             },
             "require": {
-                "php": ">=7.0.0",
-                "psr/log": ">=1.1"
+                "php": ">=8.0",
+                "psr/log": "^1.1 || ^2.0 || ^3.0"
             },
             "type": "library",
             "autoload": {
@@ -83,17 +83,17 @@
             ],
             "support": {
                 "issues": "https://github.com/MonGDCH/mon-log/issues",
-                "source": "https://github.com/MonGDCH/mon-log/tree/1.0.7"
+                "source": "https://github.com/MonGDCH/mon-log/tree/1.1.2"
             },
-            "time": "2026-08-31T00:42:38+00:00"
+            "time": "2026-11-16T01:39:19+00:00"
         },
         {
             "name": "mongdch/mon-util",
-            "version": "1.6.11",
+            "version": "1.7.2",
             "dist": {
                 "type": "zip",
-                "url": "https://mirrors.tencent.com/repository/composer/mongdch/mon-util/1.6.11/mongdch-mon-util-1.6.11.zip",
-                "reference": "6e3551625e78d409c6ffc3a4e929b42eefae156a",
+                "url": "https://mirrors.tencent.com/repository/composer/mongdch/mon-util/1.7.2/mongdch-mon-util-1.7.2.zip",
+                "reference": "7317b238522426ba43655b73670b0d4b5d585d79",
                 "shasum": ""
             },
             "require": {
@@ -129,9 +129,9 @@
             ],
             "support": {
                 "issues": "https://github.com/MonGDCH/mon-util/issues",
-                "source": "https://github.com/MonGDCH/mon-util/tree/1.6.11"
+                "source": "https://github.com/MonGDCH/mon-util/tree/1.7.2"
             },
-            "time": "2026-10-14T08:19:18+00:00"
+            "time": "2026-11-21T09:07:24+00:00"
         },
         {
             "name": "psr/container",
@@ -260,11 +260,11 @@
         },
         {
             "name": "workerman/redis",
-            "version": "v2.1.0",
+            "version": "v2.1.1",
             "dist": {
                 "type": "zip",
-                "url": "https://mirrors.tencent.com/repository/composer/workerman/redis/v2.1.0/workerman-redis-v2.1.0.zip",
-                "reference": "36b16ab963b820aec94b819a1fdf84a04e005d11",
+                "url": "https://mirrors.tencent.com/repository/composer/workerman/redis/v2.1.1/workerman-redis-v2.1.1.zip",
+                "reference": "9473ca8a1ac066af6cc8208d3a6bec1e0359d943",
                 "shasum": ""
             },
             "require": {
@@ -308,9 +308,9 @@
             ],
             "support": {
                 "issues": "https://github.com/workerman-php/redis/issues",
-                "source": "https://github.com/workerman-php/redis/tree/v2.1.0"
+                "source": "https://github.com/workerman-php/redis/tree/v2.1.1"
             },
-            "time": "2026-10-28T03:42:00+00:00"
+            "time": "2026-11-26T15:27:41+00:00"
         },
         {
             "name": "workerman/redis-queue",
@@ -345,11 +345,11 @@
         },
         {
             "name": "workerman/workerman",
-            "version": "v5.2.3",
+            "version": "v5.2.4",
             "dist": {
                 "type": "zip",
-                "url": "https://mirrors.tencent.com/repository/composer/workerman/workerman/v5.2.3/workerman-workerman-v5.2.3.zip",
-                "reference": "8fd5c148ff7dcd7bbc88621e1712eeb1f66b7f56",
+                "url": "https://mirrors.tencent.com/repository/composer/workerman/workerman/v5.2.4/workerman-workerman-v5.2.4.zip",
+                "reference": "4c817dec82c9ea223879b019600db58f62199abc",
                 "shasum": ""
             },
             "require": {
@@ -363,7 +363,7 @@
             "require-dev": {
                 "guzzlehttp/guzzle": "^7.10",
                 "mockery/mockery": "^1.6.12",
-                "pestphp/pest": "^2.36 || ^3 || ^4",
+                "pestphp/pest": "^2.36 || ^3 || ^4 || ^5",
                 "phpstan/phpstan": "^2.1"
             },
             "suggest": {
@@ -401,7 +401,7 @@
                 "source": "https://github.com/walkor/workerman",
                 "wiki": "https://www.workerman.net/doc/workerman/"
             },
-            "time": "2026-10-09T01:12:31+00:00"
+            "time": "2026-11-13T11:24:29+00:00"
         }
     ],
     "packages-dev": [],

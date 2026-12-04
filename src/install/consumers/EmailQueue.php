@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace app\queue;
 
-use Exception;
 use Throwable;
 use mon\util\View;
+use mon\log\Logger;
 use mon\util\Instance;
 use InvalidArgumentException;
 use app\service\MailerService;
 use support\queue\QueueService;
 use gaia\queue\ConsumerInterface;
+use Workerman\RedisQueue\UnretryableException;
 
 /**
  * 发送邮件消息队列
@@ -71,19 +72,15 @@ class EmailQueue implements ConsumerInterface
                 $view->assign($data['data'] ?? []);
                 $content = $view->fetch($data['tmp']);
             } catch (Throwable $e) {
-                // 获取模板内容异常，不发送邮件，记录错误信息
-                return '获取邮件模板内容异常：' . $e->getMessage();
+                // 模板缺失/渲染失败属于永久失败：先记日志再抛不可重试异常（该异常不触发 onConsumeFailure）
+                Logger::instance()->channel()->error('发送邮件队列模板渲染失败：' . ($data['tmp'] ?? '') . '，错误：' . $e->getMessage());
+                throw new UnretryableException('邮件模板渲染失败：' . ($data['tmp'] ?? ''));
             }
         }
 
-        // 发送邮件
-        $send = MailerService::instance()->send($data['title'] ?? '', $content, $data['to'] ?? [], $data['cc'] ?? [], $data['bcc'] ?? [], $data['attachment'] ?? []);
-        if (!$send) {
-            // 发送失败，抛出异常重试
-            throw new Exception(MailerService::instance()->getError());
-        }
+        // 发送邮件：成功返回 true，失败由 MailerService 直接抛异常，交队列按 max_attempts 重试
+        MailerService::instance()->send($data['title'] ?? '', $content, $data['to'] ?? [], $data['cc'] ?? [], $data['bcc'] ?? [], $data['attachment'] ?? []);
 
-        // 成功
         return '发送成功';
     }
 
