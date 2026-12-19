@@ -73,7 +73,7 @@ class Queue implements ProcessInterface
         }
 
         // 回调处理器驱动
-        $handlerDriver = Config::instance()->get('queue.app.handler_driver', '');
+        $handlerDriver = (string)Config::instance()->get('queue.app.handler_driver', '');
         // 获取所有消息队列
         $queueList = QueueService::getQueue();
         // 注册消息队列

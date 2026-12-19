@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace support\queue\command;
 
-use app\service\RedisService;
 use mon\console\Input;
 use mon\console\Output;
 use mon\console\Command;
-use support\queue\QueueService;
 use gaia\queue\QueueClient;
+use app\service\RedisService;
+use support\queue\QueueService;
 
 /**
  * 消费失败队列管理指令

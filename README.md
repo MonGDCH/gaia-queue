@@ -20,14 +20,21 @@ composer require mongdch/gaia-queue
 
 ### 发布
 
+发布插件文件（命令支持）：
+
 ```bash
 php gaia vendor:publish gaia\queue
+```
+
+发布队列应用启动入口到 `bin/queue.php`：
+
+```bash
+php gaia queue:bin
 ```
 
 发布后框架目录结构：
 
 ```text
-bin/queue.php              # 队列应用启动入口
 config/queue/              # 配置文件
 support/queue/             # 进程、服务与指令
 app/queue/                 # 消费者目录（示例消费者）

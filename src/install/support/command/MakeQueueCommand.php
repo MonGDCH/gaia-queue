@@ -152,8 +152,8 @@ TPL;
     /**
      * 执行指令
      *
-     * @param  Input  $in  输入实例
-     * @param  Output $out 输出实例
+     * @param  Input  $input  输入实例
+     * @param  Output $output 输出实例
      * @return mixed
      */
     public function execute(Input $input, Output $output)

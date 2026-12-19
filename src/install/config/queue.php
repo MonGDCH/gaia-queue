@@ -1,7 +1,4 @@
 <?php
-
-declare(strict_types=1);
-
 /*
 |--------------------------------------------------------------------------
 | 消息队列Redis配置文件
@@ -9,6 +6,9 @@ declare(strict_types=1);
 | 定义消息队列Redis配置信息
 |
 */
+
+declare(strict_types=1);
+
 return [
     // 链接的配置
     'default'   => 'default',

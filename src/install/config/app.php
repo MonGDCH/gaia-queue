@@ -1,7 +1,4 @@
 <?php
-
-declare(strict_types=1);
-
 /*
 |--------------------------------------------------------------------------
 | 消息队列配置文件
@@ -9,6 +6,9 @@ declare(strict_types=1);
 | 定义消息队列配置信息
 |
 */
+
+declare(strict_types=1);
+
 return [
     // 消费者进程存放目录路径
     'consumers_path'    => APP_PATH . DIRECTORY_SEPARATOR . 'queue' . DIRECTORY_SEPARATOR,
